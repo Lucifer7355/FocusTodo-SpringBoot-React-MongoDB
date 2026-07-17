@@ -1,0 +1,161 @@
+{
+  "info": {
+    "_postman_id": "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
+    "name": "FocusTodo API v1",
+    "description": "Todo CRUD with search, filter, sort, and offset pagination",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8080/api/v1"
+    },
+    {
+      "key": "todoId",
+      "value": ""
+    },
+    {
+      "key": "collaborationId",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "Create Collaboration",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "if (pm.response.code === 201) {",
+              "  const body = pm.response.json();",
+              "  pm.collectionVariables.set('collaborationId', body.data.collaborationId);",
+              "}"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"seedFromPersonal\": true,\n  \"ownerId\": \"ankit\"\n}"
+        },
+        "url": "{{baseUrl}}/collaborations"
+      }
+    },
+    {
+      "name": "Get Collaboration",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/collaborations/{{collaborationId}}"
+      }
+    },
+    {
+      "name": "Create Todo",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "if (pm.response.code === 201) {",
+              "  const body = pm.response.json();",
+              "  pm.collectionVariables.set('todoId', body.data.id);",
+              "}"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"title\": \"Prepare CleverTap interview\",\n  \"description\": \"Review MongoDB indexes and pagination\",\n  \"priority\": \"HIGH\",\n  \"completed\": false\n}"
+        },
+        "url": "{{baseUrl}}/todos"
+      }
+    },
+    {
+      "name": "List Todos",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/todos?offset=0&limit=10&sortBy=createdAt&sortDir=desc",
+          "host": ["{{baseUrl}}"],
+          "path": ["todos"],
+          "query": [
+            { "key": "offset", "value": "0" },
+            { "key": "limit", "value": "10" },
+            { "key": "sortBy", "value": "createdAt" },
+            { "key": "sortDir", "value": "desc" },
+            { "key": "search", "value": "", "disabled": true },
+            { "key": "completed", "value": "false", "disabled": true },
+            { "key": "priority", "value": "HIGH", "disabled": true }
+          ]
+        }
+      }
+    },
+    {
+      "name": "Search Todos by Title",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/todos?search=interview&offset=0&limit=10&sortBy=createdAt&sortDir=desc"
+      }
+    },
+    {
+      "name": "Filter by Completed",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/todos?completed=false&offset=0&limit=10&sortBy=updatedAt&sortDir=desc"
+      }
+    },
+    {
+      "name": "Get Todo by Id",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/todos/{{todoId}}"
+      }
+    },
+    {
+      "name": "Update Todo",
+      "request": {
+        "method": "PUT",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"title\": \"Prepare CleverTap interview (revised)\",\n  \"completed\": true,\n  \"priority\": \"URGENT\",\n  \"version\": 0\n}"
+        },
+        "url": "{{baseUrl}}/todos/{{todoId}}"
+      }
+    },
+    {
+      "name": "Delete Todo",
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": "{{baseUrl}}/todos/{{todoId}}"
+      }
+    },
+    {
+      "name": "Create Todo - Validation Error",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"description\": \"missing title and priority\"\n}"
+        },
+        "url": "{{baseUrl}}/todos"
+      }
+    }
+  ]
+}
